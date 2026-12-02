@@ -1754,10 +1754,27 @@ export function createDeck(
   // way this is wrong -- a deck with no shells rests wherever the browser
   // puts it, same as it always has on main.
   const shellsAtMount = !naturalRest && slidesOf(viewport).sets === 2;
+  // A deck mounted late, on server HTML the user has already scrolled (an
+  // app that loads the deck only near the viewport), keeps where the user
+  // left it. Server HTML rests at the start, or at `options.index` where the
+  // browser honours `scroll-initial-target`: anywhere else, the user moved
+  // it. A scroll back to the very start cannot be told apart, and rests on
+  // `options.index`. Loop's server geometry is only an estimate until the
+  // first settle (ADR-0013), so a looping deck rests on `options.index` too.
+  const scrolledBeforeMount = (() => {
+    if (naturalRest || loopOn || slidesOf(viewport).sets !== 0) return false;
+    const along = axis();
+    const { points } = snapPoints(along);
+    const rest = points[clamp(options.index, points.length)] ?? 0;
+    return (
+      Math.abs(along.position) >= 1 && Math.abs(along.position - rest) >= 1
+    );
+  })();
   if (!naturalRest) {
     placement = measureShells(axis());
     alignCopies(viewport);
-    restOn(options.index);
+    if (scrolledBeforeMount) settle();
+    else restOn(options.index);
   }
 
   // WebKit can silently drop a `scrollLeft` write made before the document's
