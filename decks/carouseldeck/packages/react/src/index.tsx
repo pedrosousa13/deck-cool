@@ -343,6 +343,10 @@ export function Root({
       loop: loopRef.current,
       onChange(next) {
         setState(next);
+        // Above 0, the first report is where the deck starts, unless the
+        // user scrolled its server HTML before a late mount: core keeps
+        // that slide, and it is a change from `initialIndex`.
+        settled ??= clampSlide(initialIndex, next.count);
         // A change is a settle on a new snap point; a report of a new count
         // alone is not. Controlled, it must also be anywhere but `index`, so
         // a move to `index` never calls back.
