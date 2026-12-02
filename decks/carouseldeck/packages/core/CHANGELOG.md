@@ -1,5 +1,12 @@
 # @slidedeck/core
 
+## 1.5.5
+
+### Patch Changes
+
+- 92dc8b5: A deck that mounts after the user has scrolled its server HTML now keeps the slide the user scrolled to, and calls `onIndexChange` with it. Before, a deck with a `defaultIndex` or `index` above 0 moved back to that slide when it mounted. This happens when an app loads the deck's code only once the deck nears the viewport. A looping deck still moves to its starting slide when it mounts.
+- 7415ca6: A Settle now reads each slide's size and position once, where it read the same box several times over. Decks on one page share one `ResizeObserver`. When several resize together, every deck reads its layout first and every deck writes after, so one deck's writes no longer force the browser to recalculate style before the next deck reads. A deck that is scrolling, being dragged or pressed, rendering Copies or Shells, or sitting inside another deck still reads as it goes, after the other decks have written. Two decks on one element now each get its resizes. Where a deck rests and what it reports do not change.
+
 ## 1.5.4
 
 ### Patch Changes
