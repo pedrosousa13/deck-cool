@@ -1,7 +1,7 @@
-import { act } from 'react';
+import { act, type ReactElement, useState } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { expect, onTestFinished, test } from 'vitest';
+import { expect, onTestFinished, test, vi } from 'vitest';
 import { nextFrame, sleep, TestDeck, viewportOf } from './fixtures';
 
 // A page can hydrate a deck late, after the user has already scrolled its
@@ -27,11 +27,11 @@ async function restOf({ slides }: DeckProps, index: number) {
   return position;
 }
 
-/** Paints `props`' server HTML, scrolls it to `position` the way the user
+/** Paints `deck`'s server HTML, scrolls it to `position` the way the user
  * would before any script runs, then hydrates it. */
-async function scrollThenHydrate(props: DeckProps, position: number) {
+async function scrollThenHydrate(deck: ReactElement, position: number) {
   const container = document.createElement('div');
-  container.innerHTML = renderToString(<TestDeck {...props} />);
+  container.innerHTML = renderToString(deck);
   document.body.append(container);
   onTestFinished(() => container.remove());
   const viewport = viewportOf(container);
@@ -41,7 +41,7 @@ async function scrollThenHydrate(props: DeckProps, position: number) {
   expect(viewport.scrollLeft).toBe(position);
 
   await act(async () => {
-    hydrateRoot(container, <TestDeck {...props} />);
+    hydrateRoot(container, deck);
   });
   await nextFrame();
   await nextFrame();
@@ -52,18 +52,78 @@ async function scrollThenHydrate(props: DeckProps, position: number) {
   };
 }
 
+/** A controlled deck whose parent follows `onIndexChange`. */
+function Controlled({
+  start,
+  onIndexChange
+}: {
+  start: number;
+  onIndexChange: (index: number) => void;
+}) {
+  const [index, setIndex] = useState(start);
+  return (
+    <TestDeck
+      slides={SLIDES}
+      index={index}
+      onIndexChange={(next) => {
+        onIndexChange(next);
+        setIndex(next);
+      }}
+    />
+  );
+}
+
+const SLIDES = 6;
+
 test.each([
   { to: 4, direction: 'forward' },
   { to: 1, direction: 'back' }
 ])(
-  'defaultIndex 2, scrolled $direction to $to before hydration: keeps that slide',
+  'defaultIndex 2, scrolled $direction to $to before hydration: keeps that slide, and reports it',
   async ({ to }) => {
-    const props = { slides: 6, defaultIndex: 2 };
-    const position = await restOf(props, to);
+    const position = await restOf({ slides: SLIDES, defaultIndex: 2 }, to);
+    const onIndexChange = vi.fn();
 
-    expect(await scrollThenHydrate(props, position)).toEqual({
-      position,
-      index: String(to)
-    });
+    expect(
+      await scrollThenHydrate(
+        <TestDeck
+          slides={SLIDES}
+          defaultIndex={2}
+          onIndexChange={onIndexChange}
+        />,
+        position
+      )
+    ).toEqual({ position, index: String(to) });
+    expect(onIndexChange.mock.calls).toEqual([[to]]);
   }
 );
+
+test('controlled at 2, scrolled to 4 before hydration: reports 4, and stays there once the parent follows', async () => {
+  const position = await restOf({ slides: SLIDES, defaultIndex: 2 }, 4);
+  const onIndexChange = vi.fn();
+
+  expect(
+    await scrollThenHydrate(
+      <Controlled start={2} onIndexChange={onIndexChange} />,
+      position
+    )
+  ).toEqual({ position, index: '4' });
+  expect(onIndexChange.mock.calls).toEqual([[4]]);
+});
+
+test('defaultIndex 2, not scrolled before hydration: rests on 2 and reports nothing', async () => {
+  const position = await restOf({ slides: SLIDES, defaultIndex: 2 }, 2);
+  const onIndexChange = vi.fn();
+
+  expect(
+    await scrollThenHydrate(
+      <TestDeck
+        slides={SLIDES}
+        defaultIndex={2}
+        onIndexChange={onIndexChange}
+      />,
+      position
+    )
+  ).toEqual({ position, index: '2' });
+  expect(onIndexChange).not.toHaveBeenCalled();
+});
