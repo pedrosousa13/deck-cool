@@ -64,43 +64,31 @@ Formatting is checked, never written by the gate. Run
 ## Releasing
 
 `@drawerdeck/core`, `@drawerdeck/react`, `@drawerdeck/react-18` and
-`@drawerdeck/docs` are publishable, each at `0.1.0-beta.0` (#242), each with
-`publishConfig.tag` `"beta"`. `0.1.0-beta.0` and `0.1.0-beta.1` were hand-set
-versions, not `changeset version`'s doing: entering Changesets' pre mode is
-repo-wide, so it would turn carouseldeck's own next release into a
-prerelease too, the first time a changeset lands for it, and there is no way
-to scope pre mode to one `fixed` group.
+`@drawerdeck/docs` are published at `0.1.0` on the npm `latest` dist-tag.
+Earlier `0.1.0-beta.N` versions stay on npm under `beta`. Pre mode was exited
+and `publishConfig.tag` removed in #384.
 
-From `0.1.0-beta.2` on, drawerdeck has its own `fixed` group in the root
-`.changeset/config.json`, alongside carouseldeck's, and its own changesets:
-**a change a consumer of any of the four packages can see needs one**, the
-same rule as carouseldeck's. Getting another `0.1.0-beta.N` out of
-`changeset version`, rather than it dropping the prerelease and shipping
-`0.1.0` stable, needs Changesets' pre mode: `.changeset/pre.json`, entered
-with `pnpm changeset pre enter beta`. That repo-wide reach is still real with
-`pre.json` committed: any changeset that lands for _any_ package while it is
-there, carouseldeck's included, versions as a prerelease too (`1.5.5-beta.0`,
-not `1.5.5`).
+drawerdeck has its own `fixed` group in the root `.changeset/config.json`,
+alongside carouseldeck's, and its own changesets: **a change a consumer of
+any of the four packages can see needs one**, the same rule as
+carouseldeck's. The next changeset versions as a normal release.
 
-So treat pre mode as a one-release-at-a-time tool, not a standing state:
-enter it in the same PR as the beta's changeset, land it, let the
-"Version Packages" PR version and the maintainer's merge of it publish that
-one `beta.N`, then exit pre mode (`pnpm changeset pre exit`) in its own PR,
-landed on `main` by itself right after, before any other changeset can
-reach it. No carouseldeck changeset may be merged while `.changeset/pre.json`
-exists on `main`; check it is absent before landing one. The next drawerdeck
-beta repeats the same enter-release-exit cycle. Exit the same way, for the
-last time, once drawerdeck is ready to ship `1.0.0`: the next changeset then
-versions as a normal release, with no `-beta.N`, same as carouseldeck's
-always have.
+Do not enter Changesets' pre mode (`.changeset/pre.json`) for a drawerdeck
+prerelease without the maintainer's go-ahead. Pre mode is repo-wide: while
+`pre.json` is on `main`, any changeset for _any_ package, carouseldeck's
+included, versions as a prerelease too (`1.5.5-beta.0`, not `1.5.5`), and
+there is no way to scope it to one `fixed` group. If it is ever used, enter
+it in the same PR as the prerelease's changeset, and exit it
+(`pnpm changeset pre exit`) in its own PR right after the release. No
+carouseldeck changeset may be merged while `.changeset/pre.json` exists on
+`main`.
 
 The root `.github/workflows/release.yml` releases every in-repo deck (ADR
 0002 in deck-cool's root `docs/adr/`): `select-mode` publishes whatever
-version in the tree npm does not have yet, whichever deck it belongs to, so
-drawerdeck's first beta ships through the same pipeline as a carouseldeck
-release, under the `beta` npm dist-tag instead of `latest`. Its `verify` job
-runs `pnpm --dir decks/drawerdeck verify` too, so a beta package is built and
-checked (`test:packages` among it) before it is packed and published.
+version in the tree npm does not have yet, whichever deck it belongs to.
+Its `verify` job runs `pnpm --dir decks/drawerdeck verify` too, so a
+drawerdeck package is built and checked (`test:packages` among it) before it
+is packed and published.
 
 A version already on npm with the wrong dist-tag, or one that just needs a
 second tag, gets one from `.github/workflows/npm-dist-tag.yml` (#285): a
