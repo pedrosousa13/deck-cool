@@ -7,7 +7,7 @@ a page. `@drawerdeck/react` builds its React primitives on this engine; use
 this package directly for another framework, or to drive the drawer by
 hand.
 
-This is a beta: every side (`side`), modal or non-modal (`modal`).
+It supports every side (`side`), and modal or non-modal drawers (`modal`).
 
 The guides, the reference and the recipes, each with a live demo, are at
 [drawer.deck.cool/docs](https://drawer.deck.cool/docs/).

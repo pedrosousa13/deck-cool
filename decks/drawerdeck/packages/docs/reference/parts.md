@@ -1,10 +1,9 @@
 ---
 title: Parts
-description: "Reference for drawerdeck's parts, from the beta API proposed in #234: Root, Trigger, Popup, Backdrop, Viewport, Panel, Handle, Title, Description, Content and Close, and their props."
+description: "Reference for drawerdeck's parts, from the 0.1.0 API: Root, Trigger, Popup, Backdrop, Viewport, Panel, Handle, Title, Description, Content and Close, and their props."
 ---
 
-This is the beta API proposed in #234, which #240 is building: no part
-renders yet. Each part will take `className`, `style` and a `render` prop,
+Each part takes `className`, `style` and a `render` prop,
 as carouseldeck's primitives do, besides the props below.
 
 | Part                 | Renders    | What it does                                                                                                                                                                                         |
@@ -41,7 +40,7 @@ as carouseldeck's primitives do, besides the props below.
 ## Data attributes and CSS
 
 `data-open`, `data-phase` (`opening | open | closing | closed`), `data-snap-index`
-and `data-dragging` are set on the parts the beta's state applies to.
+and `data-dragging` are set on the parts that state applies to.
 `data-side` (`Drawer.Root`'s own `side`) is set on `Drawer.Popup` and
 `Drawer.Panel`, for styling a drawer differently per side.
 
