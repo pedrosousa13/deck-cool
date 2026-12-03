@@ -9,7 +9,7 @@ non-modal with `modal={false}`. You
 compose the drawer from parts that need no stylesheet, and style it with
 plain CSS.
 
-This is a beta: every side (`side`), modal or non-modal (`modal`).
+It supports every side (`side`), and modal or non-modal drawers (`modal`).
 
 The guides, the reference and the recipes, each with a live demo, are at
 [drawer.deck.cool/docs](https://drawer.deck.cool/docs/).

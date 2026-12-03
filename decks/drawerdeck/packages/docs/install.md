@@ -15,5 +15,4 @@ On React 18, or where a dependency needs to run on React 18 and 19 from one
 build, install `@drawerdeck/react-18` instead, and import from it the same
 way. `@drawerdeck/react` stays the package for an app on React 19 alone.
 
-Both packages are placeholders while the beta is built (#240): installing
-either one today gets a `version` export and nothing else.
+Both packages are at 0.1.0 on the npm `latest` tag.

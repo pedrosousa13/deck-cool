@@ -17,7 +17,7 @@ page behind it and Escape, with no portal to manage.
 
 ## What a throwaway prototype found
 
-A prototype found four things that shape the beta:
+A prototype found four things that shape the design:
 
 - `showModal()` focuses the first focusable descendant by default, and an
   input under 16px then zooms the page on iOS. The dialog takes the initial
