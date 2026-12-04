@@ -278,6 +278,15 @@ test('skipsRelease is true on main and changeset-release/main', () => {
   assert.equal(skipsRelease('refs/heads/changeset-release/main'), true);
 });
 
+// The changesets action pushes the Version Packages commit to this branch
+// first, and CI runs on it too: the same release diff (#387).
+test("skipsRelease is true on the changesets action's temporary branch", () => {
+  assert.equal(
+    skipsRelease('refs/heads/changesets-ghcommit-temp/changeset-release/main'),
+    true
+  );
+});
+
 test('skipsRelease is false on a feature branch or with no ref', () => {
   assert.equal(skipsRelease('refs/heads/pedrosousa13/issue-203-x'), false);
   assert.equal(skipsRelease(undefined), false);
