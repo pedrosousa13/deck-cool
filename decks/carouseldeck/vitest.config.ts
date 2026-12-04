@@ -95,7 +95,9 @@ export default defineConfig({
             // #179: paint order and the fade-by-visibility switch, named in
             // the brief as needing to work in Chromium, Firefox and WebKit.
             // Neither drives input through CDP, so nothing keeps it out.
-            'packages/react/test/curve-paint-and-fade.test.tsx'
+            'packages/react/test/curve-paint-and-fade.test.tsx',
+            // #383: a looping deck's late mount moved WebKit back too.
+            'packages/react/test/late-mount.test.tsx'
           ]
         }
       ],

@@ -1759,8 +1759,7 @@ export function createDeck(
   // left it. Server HTML rests at the start, or at `options.index` where the
   // browser honours `scroll-initial-target`: anywhere else, the user moved
   // it. A scroll back to the very start cannot be told apart, and rests on
-  // `options.index`. Loop's server geometry is only an estimate until the
-  // first settle (ADR-0013), so a looping deck rests on `options.index` too.
+  // `options.index`. A looping deck is `seenBeforeMount`'s, below.
   const scrolledBeforeMount = (() => {
     if (naturalRest || loopOn || slidesOf(viewport).sets !== 0) return false;
     const along = axis();
@@ -1770,11 +1769,71 @@ export function createDeck(
       Math.abs(along.position) >= 1 && Math.abs(along.position - rest) >= 1
     );
   })();
+  // A looping deck in shells mode keeps it too (#383). Its server geometry
+  // is only an estimate until the first settle (ADR-0013), so the same
+  // position can show another slide once measured: what it keeps is the
+  // real slide resting at the position now, before the measurement below
+  // moves anything. Until then the real slides are the snap areas, with
+  // their own `scroll-snap-align`; the shells have none yet. The user has
+  // not moved the deck if it still rests where server HTML does: the start,
+  // or slide `options.index` (its `scroll-initial-target`) snapped to the
+  // nearest slide that snaps, or, where the browser has no
+  // `scroll-initial-target` (WebKit), the start snapped the same way. Then
+  // it rests on `options.index` (-1), as a scroll back to that rest cannot
+  // be told apart. A stacking effect paints every slide in one place, so
+  // none.
+  const seenBeforeMount = (() => {
+    const { slides, sets, stacked } = slidesOf(viewport);
+    if (naturalRest || !loopOn || sets !== 2 || stacked) return -1;
+    if (slides.length === 0) return -1;
+    const along = axis();
+    if (Math.abs(along.position) < 1) return -1;
+    const reads = cachedReads();
+    const restOf = snapRest(viewport, along, true, reads);
+    const rests = slides.map(restOf);
+    const nearest = (to: number) => {
+      let best = -1;
+      let distance = Infinity;
+      rests.forEach((rest, i) => {
+        if (rest !== null && Math.abs(rest - to) < distance) {
+          best = i;
+          distance = Math.abs(rest - to);
+        }
+      });
+      return best;
+    };
+    const at = (i: number) => (i === -1 ? null : rests[i]);
+    const resting = (rest: number | null) =>
+      rest !== null && Math.abs(along.position - rest) < 1;
+    // Where server HTML puts slide `options.index`: its own rest, or, where
+    // it does not snap, its start aligned at the start, then snapped.
+    const start = Number.isInteger(options.index)
+      ? clamp(options.index, slides.length)
+      : 0;
+    const view = along.view();
+    const target =
+      rests[start] ??
+      along.position + alignOffset(along, view, slides[start], 'start', reads);
+    if (resting(at(nearest(target)))) return -1;
+    if (
+      !CSS.supports('scroll-initial-target: nearest') &&
+      resting(at(nearest(0)))
+    ) {
+      return -1;
+    }
+    return nearest(along.position);
+  })();
   if (!naturalRest) {
     placement = measureShells(axis());
     alignCopies(viewport);
     if (scrolledBeforeMount) settle();
-    else restOn(options.index);
+    else {
+      const point =
+        seenBeforeMount === -1
+          ? -1
+          : (snapPoints(axis()).slides[seenBeforeMount] ?? -1);
+      restOn(point === -1 ? options.index : point);
+    }
   }
 
   // WebKit can silently drop a `scrollLeft` write made before the document's
