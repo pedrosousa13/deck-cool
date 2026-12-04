@@ -112,14 +112,19 @@ export const missingChangesets = ({ paths, packages, changesetContents }) => {
 /**
  * Whether `ref` is a release diff that names no package either way it
  * lands (AGENTS.md, "Releasing"): `changeset-release/main`, whose only diff
- * is the version bump that consumes the pending changesets, and `main`,
- * where the diff -- that same bump, once the Version Packages PR merges --
- * was already checked on the branch it merged from.
+ * is the version bump that consumes the pending changesets; the
+ * changesets action's own temporary branch for that same commit,
+ * `changesets-ghcommit-temp/changeset-release/main`, which it pushes first
+ * and CI runs on too; and `main`, where the diff -- that same bump, once
+ * the Version Packages PR merges -- was already checked on the branch it
+ * merged from.
  * @param {string | undefined} ref `GITHUB_REF`
  * @returns {boolean}
  */
 export const skipsRelease = (ref) =>
-  ref === 'refs/heads/main' || ref === 'refs/heads/changeset-release/main';
+  ref === 'refs/heads/main' ||
+  ref === 'refs/heads/changeset-release/main' ||
+  ref === 'refs/heads/changesets-ghcommit-temp/changeset-release/main';
 
 /**
  * The changesets among `paths` added since the base: under `.changeset/`,
