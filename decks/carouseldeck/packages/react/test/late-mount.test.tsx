@@ -179,7 +179,9 @@ describe.each(['css', 'js'] as const)(
 describe.each([false, true])('no CSS global, loop %s', (loop) => {
   test('defaultIndex 2 mounts', async () => {
     vi.stubGlobal('CSS', undefined);
-    onTestFinished(() => vi.unstubAllGlobals());
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
     const container = document.createElement('div');
     document.body.append(container);
     onTestFinished(() => container.remove());
