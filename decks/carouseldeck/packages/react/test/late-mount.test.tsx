@@ -136,6 +136,45 @@ test('defaultIndex 2, not scrolled before hydration: rests on 2 and reports noth
   expect(onIndexChange).not.toHaveBeenCalled();
 });
 
+// With inline padding the start rests past 0, where WebKit (no
+// `scroll-initial-target`) leaves server HTML (#389).
+describe.each(['css', 'js'] as const)(
+  'viewport padding, %s placement',
+  (path) => {
+    test('defaultIndex 2, not scrolled before hydration: rests on 2 and reports nothing', async () => {
+      placementPath(path);
+      addStyle('.inset { padding-inline: 20px; }');
+      const onIndexChange = vi.fn();
+      const deck = (
+        <TestDeck
+          slides={SLIDES}
+          viewportClassName="inset"
+          defaultIndex={2}
+          onIndexChange={onIndexChange}
+        />
+      );
+      const container = document.createElement('div');
+      container.innerHTML = renderToString(deck);
+      document.body.append(container);
+      onTestFinished(() => container.remove());
+      await nextFrame();
+      await sleep(200);
+
+      await act(async () => {
+        hydrateRoot(container, deck);
+      });
+      await nextFrame();
+      await nextFrame();
+      await sleep(200);
+
+      expect(
+        container.querySelector('[data-index]')?.getAttribute('data-index')
+      ).toBe('2');
+      expect(onIndexChange).not.toHaveBeenCalled();
+    });
+  }
+);
+
 // A looping deck (#383). Its server geometry is only an estimate until the
 // first settle (ADR-0013), so these tests scroll by whole steps from where
 // the server HTML starts, and read the slide the user sees before hydration
