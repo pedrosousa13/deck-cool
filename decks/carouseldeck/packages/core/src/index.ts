@@ -1758,15 +1758,22 @@ export function createDeck(
   // app that loads the deck only near the viewport), keeps where the user
   // left it. Server HTML rests at the start, or at `options.index` where the
   // browser honours `scroll-initial-target`: anywhere else, the user moved
-  // it. A scroll back to the very start cannot be told apart, and rests on
-  // `options.index`. A looping deck is `seenBeforeMount`'s, below.
+  // it. Where it does not (WebKit), the start is snapped to the first point,
+  // which viewport padding moves past 0 (#389). A scroll back to the very
+  // start cannot be told apart, and rests on `options.index`. A looping
+  // deck is `seenBeforeMount`'s, below.
   const scrolledBeforeMount = (() => {
     if (naturalRest || loopOn || slidesOf(viewport).sets !== 0) return false;
     const along = axis();
     const { points } = snapPoints(along);
     const rest = points[clamp(options.index, points.length)] ?? 0;
+    const start = CSS.supports('scroll-initial-target: nearest')
+      ? 0
+      : (points[0] ?? 0);
     return (
-      Math.abs(along.position) >= 1 && Math.abs(along.position - rest) >= 1
+      Math.abs(along.position) >= 1 &&
+      Math.abs(along.position - start) >= 1 &&
+      Math.abs(along.position - rest) >= 1
     );
   })();
   // A looping deck in shells mode keeps it too (#383). Its server geometry
