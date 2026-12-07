@@ -1,5 +1,11 @@
 # @slidedeck/core
 
+## 1.5.8
+
+### Patch Changes
+
+- 7f02a28: A deck mounts where there is no `CSS` global, as in jsdom. 1.5.7 called `CSS.supports` on mount for a deck whose `defaultIndex` is above 0, so a jsdom test that rendered one threw.
+
 ## 1.5.7
 
 ### Patch Changes
