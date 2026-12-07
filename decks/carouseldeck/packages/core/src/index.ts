@@ -288,7 +288,7 @@ export function createDeck(
   // the engine starts.
   const timelines =
     typeof ScrollTimeline === 'function' &&
-    CSS.supports('animation-timeline: scroll()');
+    supports('animation-timeline: scroll()');
   // Each real slide's own placement animation, kept in step with
   // `placement` wherever it is (re)assigned (`syncPlacers`, below): a
   // `ScrollTimeline` whose own axis is read-only once made, so an axis
@@ -1767,7 +1767,7 @@ export function createDeck(
     const along = axis();
     const { points } = snapPoints(along);
     const rest = points[clamp(options.index, points.length)] ?? 0;
-    const start = CSS.supports('scroll-initial-target: nearest')
+    const start = supports('scroll-initial-target: nearest')
       ? 0
       : (points[0] ?? 0);
     return (
@@ -1823,7 +1823,7 @@ export function createDeck(
       along.position + alignOffset(along, view, slides[start], 'start', reads);
     if (resting(at(nearest(target)))) return -1;
     if (
-      !CSS.supports('scroll-initial-target: nearest') &&
+      !supports('scroll-initial-target: nearest') &&
       resting(at(nearest(0)))
     ) {
       return -1;
@@ -2361,6 +2361,10 @@ function releaseVelocity(
   const dt = last.t - first.t;
   return dt > 0 ? (last.travel - first.travel) / dt : 0;
 }
+
+/** `CSS.supports`, false where there is no `CSS` (jsdom). */
+const supports = (condition: string) =>
+  typeof CSS !== 'undefined' && CSS.supports(condition);
 
 const clamp = (index: number, count: number) =>
   Math.min(Math.max(index, 0), count - 1);

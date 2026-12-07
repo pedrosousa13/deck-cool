@@ -175,6 +175,24 @@ describe.each(['css', 'js'] as const)(
   }
 );
 
+// jsdom has no `CSS` global: a deck past its first slide still mounts.
+describe.each([false, true])('no CSS global, loop %s', (loop) => {
+  test('defaultIndex 2 mounts', async () => {
+    vi.stubGlobal('CSS', undefined);
+    onTestFinished(() => vi.unstubAllGlobals());
+    const container = document.createElement('div');
+    document.body.append(container);
+    onTestFinished(() => container.remove());
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(<TestDeck slides={SLIDES} defaultIndex={2} loop={loop} />);
+    });
+    await nextFrame();
+    expect(viewportOf(container)).toBeTruthy();
+    act(() => root.unmount());
+  });
+});
+
 // A looping deck (#383). Its server geometry is only an estimate until the
 // first settle (ADR-0013), so these tests scroll by whole steps from where
 // the server HTML starts, and read the slide the user sees before hydration
