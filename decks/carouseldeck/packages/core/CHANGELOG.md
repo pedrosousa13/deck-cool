@@ -1,5 +1,11 @@
 # @slidedeck/core
 
+## 1.5.7
+
+### Patch Changes
+
+- 8530dae: In Safari, a deck without loop whose viewport has inline padding now rests on its `defaultIndex` or `index` when it mounts on server HTML the user has not scrolled. Before, it moved to slide 0 and called `onIndexChange(0)` (#389).
+
 ## 1.5.6
 
 ### Patch Changes
